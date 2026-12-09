@@ -5,43 +5,43 @@
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0-success.svg)](package.json)
 
-**A zero-dependency, Git-backed, Obsidian-native developer memory engine built on the [Karpathy LLM-Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern.**
+**Persistent, Git-drift-checked Markdown memory for AI coding agents — built on the [Karpathy LLM-Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) pattern.**
 
-EX Brain gives AI coding agents (Antigravity, Claude Code, Codex, Cursor) persistent, compounding architectural memory across one or many repositories—pairing **non-negotiable project invariants**, **retired-hack quarantine**, and **cross-project synthesis** with an **instant CLI linter** that catches Git code drift, expired reviews, broken wikilinks, and leaked secrets without spending a single LLM token.
+Stop re-explaining your codebase to Claude Code, Cursor, Codex, and Antigravity every session. EX Brain gives agents a structured multi-repo knowledge base with **hard architectural guardrails (`invariants.md`)**, **obsolete-shortcut quarantine (`retired/`)**, and a **zero-dependency Node.js CLI** that detects stale code drift, broken links, expired tasks, and leaked API keys in `<100ms` at `$0` token cost.
 
-![EX Brain Obsidian Graph View — zero plugins required](assets/obsidian-graph.jpg)
-*Zero-plugin Obsidian Graph View showing interconnected `wiki/`, `shared/`, `retired/`, and project nodes out of the box.*
+![EX Brain Obsidian Graph View](assets/obsidian-graph.jpg)
+*Obsidian Graph View of the bundled `examples/demo-vault` and repository layout—plain Markdown files, zero plugins or database daemons required.*
 
 ---
 
-## Why EX Brain?
+## Why Developers Use EX Brain
 
-| Problem with Typical AI Memory | How EX Brain Solves It |
+| Pain Point | How EX Brain Fixes It |
 | :--- | :--- |
-| **Vector RAG dumps** lose global structure and re-discover context from scratch every prompt. | **Compounding Markdown Wiki**: Agents read code once, cross-link architectures in `wiki/`, and maintain `index.md`. |
-| **Prompt-only Memory Banks** (`CLAUDE.md` / `memory-bank/`) silently go stale when code moves ahead. | **Deterministic `exbrain lint`**: Compares YAML `source_revision` against live `git rev-parse --short HEAD` in `<100ms`. |
-| **Agents break hard-won fixes** during refactors or copy old hackathon shortcuts. | **`invariants.md` + `retired/` Quarantine**: Guardrails block regressions; `retired/` marks superseded hacks non-actionable. |
-| **Dot-folders break Obsidian** (forcing third-party plugins to view `.memory/`). | **Zero-Plugin Obsidian Ready**: User knowledge lives in `wiki/` and `raw/` (no leading dot), opening cleanly with Restricted Mode on. |
+| **Vector RAG loses context** across files and re-discovers architecture from scratch every prompt. | **Compounding Markdown Wiki**: Agents synthesize code once into cross-linked project pages and a master `index.md`. |
+| **Static `CLAUDE.md` / memory banks** silently rot as soon as your code moves ahead. | **Live Git Drift Detection (`exbrain lint`)**: Compares page `source_revision` against live `git rev-parse --short HEAD` in milliseconds. |
+| **Agents break working fixes** or resurrect old hackathon/MVP shortcuts. | **`invariants.md` + `retired/`**: Non-negotiables tell agents what NOT to touch; `retired/` marks superseded compromises non-actionable. |
+| **Cloud memory tools lock in your notes** behind SaaS APIs or local vector DB daemons. | **100% Local Markdown + Git + Obsidian**: Plain files in `wiki/` and `raw/` you own forever, viewable natively in Obsidian Graph View. |
 
 ---
 
-## Quick Start (30 Seconds)
+## Quick Start
 
-Requires **Node.js `>=20.0.0`** and **Git**. Zero external `npm` dependencies.
+Requires **Node.js `>=20.0.0`** and **Git**. Zero `npm` dependencies.
 
-### 1. Initialize a Vault
+### 1. Create Your Vault
 
-* **Option A — Central multi-repo brain** (one vault tracking all your projects):
+* **Multi-repo brain** (one central vault tracking all your repositories):
   ```bash
   npx github:tenetpvt/exbrain init ./my-brain --obsidian
   cd my-brain
   ```
-* **Option B — Repo-local mode** (embed `.exbrain/` inside an existing project):
+* **Inside an existing repo** (embeds `.exbrain/` inside your project):
   ```bash
   cd /path/to/your-repo
   npx github:tenetpvt/exbrain init --local
   ```
-* **Option C — Clone and link globally**:
+* **Clone & install globally** (recommended if you want the `exbrain` command everywhere):
   ```bash
   git clone https://github.com/tenetpvt/exbrain.git
   cd exbrain
@@ -49,14 +49,13 @@ Requires **Node.js `>=20.0.0`** and **Git**. Zero external `npm` dependencies.
   npm link
   ```
 
-### 2. Track Your Projects
+### 2. Register a Project & Check Drift
 
 ```bash
 exbrain new edge-sensor-api --path ../edge-sensor-api
 exbrain status
 ```
 
-Example terminal output:
 ```text
 EX Brain Status (2026-12-09)
 Vault: /workspace/my-brain
@@ -68,28 +67,38 @@ Tracked Projects (Wiki Rev vs Live Git HEAD):
   [DRIFT] edge-sensor-api   wiki=9db191e   live=c7389c7
 ```
 
-### 3. Install the Auto-Lint Pre-Commit Hook
+### 3. Enable Automatic Pre-Commit Protection
 
 ```bash
 exbrain hooks install
 ```
-Every `git commit` now runs `exbrain lint --quiet` automatically—**blocking commits (`exit 1`)** if a live secret/API key leaks into docs and flagging drifted repos or expired `hot.md` items.
+Every `git commit` runs `exbrain lint --quiet`:
+* **Blocks commits (`exit 1`)** if a live secret, PAT, or private key accidentally lands in your docs.
+* **Warns immediately** if a tracked repo drifted ahead of the wiki or a `hot.md` deadline expired.
 
 ---
 
-## Architecture & Directory Layout
+## How the Workflow Splits Between You, Your Agent & the CLI
+
+1. **Before editing code** → Your agent runs `exbrain query "<topic>"` to load `invariants.md` and `project.md` first—preventing accidental regressions.
+2. **After shipping changes** → You ask your agent to ingest the repo diff (`patterns.md`, `interfaces.md`, `decisions.md`, `bugs.md`, `log.md`).
+3. **Verification & housekeeping** → The CLI handles all deterministic checks (`exbrain lint --fix`, `exbrain fold`) in milliseconds with zero token spend.
+
+---
+
+## Vault Structure
 
 ```text
 my-brain/
-├── AGENTS.md                 # Operating schema, 7-page standard, ADR & log rules
+├── AGENTS.md                 # Agent schema, 7-page standard, ADR & log rules
 ├── exbrain.config.json       # Maps project names to local git repo paths
-├── raw/                      # Immutable source drops (specs, PDFs, reference docs)
-└── wiki/                     # Agent-maintained, Obsidian-ready Markdown knowledge base
-    ├── index.md              # Machine-checkable catalog with revision & cadence metadata
-    ├── hot.md                # Ephemeral operational dashboard with hard expiry dates
+├── raw/                      # Immutable source specs, PDFs, and reference drops
+└── wiki/                     # Agent-maintained Markdown knowledge base
+    ├── index.md              # Machine-checkable catalog with revision & cadence status
+    ├── hot.md                # Ephemeral sprint/blocker dashboard with expiry dates
     ├── log.md                # Append-only event history with compact diff summaries
-    ├── archive/              # Older log entries rotated by `exbrain fold`
-    ├── shared/               # Cross-project architectural patterns & trade-off matrices
+    ├── archive/              # Older log entries rotated via `exbrain fold`
+    ├── shared/               # Cross-project patterns extracted across 2+ repos
     ├── retired/              # Quarantined MVP shortcuts & superseded ADRs
     └── <project-name>/       # Standardized 7-page project knowledge base:
         ├── project.md        # Fast orientation: purpose, repo path, run commands, deploy
@@ -98,67 +107,50 @@ my-brain/
         ├── stack.md          # Languages, frameworks, runtime configs
         ├── patterns.md       # Data flows, state seams, UI/system conventions
         ├── decisions.md      # 7-field Architecture Decision Records (ADRs)
-        └── bugs.md           # Known runtime quirks, edge cases & verified fixes
+        └── bugs.md           # Known quirks, edge cases & verified fixes
 ```
 
 ### Try the Bundled Example Vault
-Clone the repo and explore [`examples/demo-vault/`](examples/demo-vault):
+Explore [`examples/demo-vault/`](examples/demo-vault) right after cloning:
 ```bash
 cd examples/demo-vault
 node ../../bin/exbrain.mjs status
 node ../../bin/exbrain.mjs lint --strict
 node ../../bin/exbrain.mjs query "WAL"
 ```
-You can also open `examples/demo-vault/` directly in **Obsidian** to inspect the Graph View and `[[wikilinks]]` with zero plugins.
 
 ---
 
-## Using with AI Coding Agents
+## Agent Setup (Antigravity, Claude Code, Codex, Cursor)
 
-EX Brain ships a portable `skills/` pack ([`skills/plugin.json`](skills/plugin.json)) alongside [`AGENTS.md`](AGENTS.md):
+EX Brain includes a portable [`skills/`](skills/plugin.json) bundle alongside [`AGENTS.md`](AGENTS.md):
 
-* **Antigravity / Claude Code / Codex**: Copy `skills/ex-brain`, `skills/ex-brain-lint`, and `skills/ex-brain-retire` into your global skills directory (`~/.gemini/config/skills/` or `~/.claude/skills/`) or project `.agents/skills/`.
-* **Cursor / Windsurf / Cline**: Point your workspace rules at `AGENTS.md` (and run `exbrain query <topic>` before refactoring).
-
-**Recommended Agent Prompts:**
-* *Before coding*: `"Orient on edge-sensor-api using exbrain query and check its invariants.md before editing."`
-* *After coding*: `"Ingest recent commits from edge-sensor-api into EX Brain and run exbrain lint."`
-* *When replacing a shortcut*: `"Retire the prototype SQLite shortcut using ex-brain-retire."`
+* **Antigravity / Claude Code / Codex**: Copy `skills/ex-brain`, `skills/ex-brain-lint`, and `skills/ex-brain-retire` into `~/.gemini/config/skills/`, `~/.claude/skills/`, or `.agents/skills/`.
+* **Cursor / Windsurf / Cline**: Include [`AGENTS.md`](AGENTS.md) in your workspace rules and instruct the agent to run `exbrain query` before modifying code.
 
 ---
 
 ## CLI Reference
 
-| Command | Purpose |
+| Command | Description |
 | :--- | :--- |
-| `exbrain init [dir] [--local] [--obsidian] [--force]` | Scaffold a clean vault (`--local` creates `.exbrain/` inside an existing repo). |
-| `exbrain new <project> [--path <repo-dir>]` | Generate a 7-page project skeleton, grab live `git HEAD`, and update `wiki/index.md`. |
-| `exbrain status [--json]` | Show live Git commit drift across all tracked repos plus `hot.md` health. |
-| `exbrain lint [--fix] [--strict] [--quiet] [--json]` | Audit YAML frontmatter, Git drift, cadence expiry, 7-page integrity, 7-field ADRs, broken links, orphan pages, `hot.md` expiry, and secret leaks. |
-| `exbrain query <term> [--project <name>] [--json]` | Instant offline search prioritized by `invariants.md` $\rightarrow$ `project.md` $\rightarrow$ `hot.md` $\rightarrow$ `shared/`. |
-| `exbrain fold [--keep 25] [--dry-run]` | Rotate older `wiki/log.md` entries cleanly into `wiki/archive/log-archive.md`. |
-| `exbrain hooks install` | Install `.git/hooks/pre-commit` auto-lint hook. |
+| `exbrain init [dir] [--local] [--obsidian] [--force]` | Scaffold a new vault (`--local` creates `.exbrain/` inside an existing repo). |
+| `exbrain new <project> [--path <repo-dir>]` | Create a 7-page project folder, read live `git HEAD`, and register in `wiki/index.md`. |
+| `exbrain status [--json]` | Show Git commit drift across all tracked repos and `hot.md` counts. |
+| `exbrain lint [--fix] [--strict] [--quiet] [--json]` | Validate frontmatter, Git drift, review cadences, 7-page completeness, 7-field ADRs, broken links, orphan pages, `hot.md` expiry, and secrets. |
+| `exbrain query <term> [--project <name>] [--json]` | Offline search ranked by `invariants.md` → `project.md` → `hot.md` → `shared/`. |
+| `exbrain fold [--keep 25] [--dry-run]` | Archive older `wiki/log.md` entries into `wiki/archive/log-archive.md`. |
+| `exbrain hooks install` | Install the `.git/hooks/pre-commit` auto-lint hook. |
 
 ---
 
-## What `exbrain lint` Catches Automatically
-
-* **`DRIFT_DETECTED`**: Tracked repository `git HEAD` moved ahead of page `source_revision`.
-* **`EXPIRED_REVIEW_DUE`**: Page exceeded `last_verified + review_cadence` (`7d`, `14d`, `30d`, `60d`, `90d`; `continuous` never expires).
-* **`SECRET_LEAK`**: Scans `wiki/` and `AGENTS.md` for live API keys, GitHub tokens, AWS keys, and private key blocks (**exits `1`** immediately).
-* **`BROKEN_LINK` & `ORPHAN_PAGE`**: Verifies `[[wikilinks]]` and Markdown links across `wiki/` and detects unlinked pages.
-* **`MISSING_CORE_PAGE` & `ADR_NON_COMPLIANT`**: Enforces 7-page project completeness and 7-field ADRs (`ID`, `Date`, `Status`, `Context`, `Decision`, `Alternatives Considered`, `Consequences`).
-* **`HOT_ITEM_EXPIRED`**: Flags overdue dashboard rows (`--fix` promotes overdue `[ACTIVE]`/`[IN-FLIGHT]` rows to `[EXPIRED]` and updates YAML `freshness_status`).
-
----
-
-## Development & Tests
+## Development & Contributing
 
 ```bash
 npm test
 ```
 
-Contributions, issues, and feature PRs are welcome—keep runtime dependencies at **zero**.
+PRs and issues are welcome—please keep runtime dependencies at **zero**.
 
 ## License
 
