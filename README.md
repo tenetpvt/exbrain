@@ -9,6 +9,9 @@
 
 EX Brain gives AI coding agents (Antigravity, Claude Code, Codex, Cursor) persistent, compounding architectural memory across one or many repositories—pairing **non-negotiable project invariants**, **retired-hack quarantine**, and **cross-project synthesis** with an **instant CLI linter** that catches Git code drift, expired reviews, broken wikilinks, and leaked secrets without spending a single LLM token.
 
+![EX Brain Obsidian Graph View — zero plugins required](assets/obsidian-graph.jpg)
+*Zero-plugin Obsidian Graph View showing interconnected `wiki/`, `shared/`, `retired/`, and project nodes out of the box.*
+
 ---
 
 ## Why EX Brain?

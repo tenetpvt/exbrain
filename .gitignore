@@ -19,6 +19,7 @@ coverage/
 !**/log.md
 
 # Obsidian local workspace cache
+/.obsidian/
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/cache/
