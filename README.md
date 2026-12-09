@@ -48,6 +48,7 @@ Requires **Node.js `>=20.0.0`** and **Git**. Zero `npm` dependencies.
   npm test
   npm link
   ```
+* **Run from anywhere (`EXBRAIN_HOME`)**: Set `EXBRAIN_HOME=/path/to/my-brain` to run `exbrain status`, `query`, and `lint` from any project folder. Local `.exbrain/` or parent vaults still take precedence.
 
 ### 2. Register a Project & Check Drift
 

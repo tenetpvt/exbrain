@@ -25,19 +25,29 @@ export function todayIso() {
   return `${y}-${m}-${d}`;
 }
 
+function detectVaultAt(dir) {
+  if (fs.existsSync(path.join(dir, 'exbrain.config.json'))) return dir;
+  const localBrain = path.join(dir, '.exbrain');
+  if (fs.existsSync(path.join(localBrain, 'exbrain.config.json'))) return localBrain;
+  if (fs.existsSync(path.join(dir, 'AGENTS.md')) && fs.existsSync(path.join(dir, 'wiki'))) {
+    return dir;
+  }
+  return null;
+}
+
 export function findVaultRoot(startDir = process.cwd()) {
   let dir = path.resolve(startDir);
   while (true) {
-    if (fs.existsSync(path.join(dir, 'exbrain.config.json'))) return dir;
-    const localBrain = path.join(dir, '.exbrain');
-    if (fs.existsSync(path.join(localBrain, 'exbrain.config.json'))) return localBrain;
-    if (fs.existsSync(path.join(dir, 'AGENTS.md')) && fs.existsSync(path.join(dir, 'wiki'))) {
-      return dir;
-    }
+    const found = detectVaultAt(dir);
+    if (found) return found;
     const parent = path.dirname(dir);
-    if (parent === dir) return null;
+    if (parent === dir) break;
     dir = parent;
   }
+  if (process.env.EXBRAIN_HOME) {
+    return detectVaultAt(path.resolve(process.env.EXBRAIN_HOME));
+  }
+  return null;
 }
 
 export function loadConfig(vaultRoot) {

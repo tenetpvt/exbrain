@@ -11,11 +11,14 @@ const pkgRoot = path.resolve(__dirname, '..');
 const cliPath = path.join(pkgRoot, 'bin', 'exbrain.mjs');
 
 function runCli(args, cwd, extraEnv = {}) {
+  const env = { ...process.env };
+  delete env.EXBRAIN_HOME;
+  Object.assign(env, extraEnv);
   try {
     const stdout = execFileSync(process.execPath, [cliPath, ...args], {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, ...extraEnv },
+      env,
     });
     return { code: 0, stdout, stderr: '' };
   } catch (err) {
@@ -194,4 +197,30 @@ test('bundled examples/demo-vault passes strict lint cleanly', () => {
   assert.equal(report.ok, true);
   assert.equal(report.summary.errors, 0);
   assert.equal(report.summary.warnings, 0);
+});
+
+test('EXBRAIN_HOME resolves central vault from outside directories while local vaults take precedence', () => {
+  const tmp = makeTempDir('exbrain-home-');
+  const homeVault = path.join(tmp, 'central-brain');
+  const outsideDir = path.join(tmp, 'random-dir');
+  const localRepo = path.join(tmp, 'local-repo');
+  fs.mkdirSync(outsideDir, { recursive: true });
+  fs.mkdirSync(localRepo, { recursive: true });
+
+  runCli(['init', homeVault], tmp, { EXBRAIN_TODAY: '2026-12-09' });
+  runCli(['new', 'central-app'], homeVault, { EXBRAIN_TODAY: '2026-12-09' });
+  runCli(['init', '--local'], localRepo, { EXBRAIN_TODAY: '2026-12-09' });
+  runCli(['new', 'local-app'], localRepo, { EXBRAIN_TODAY: '2026-12-09' });
+
+  // Outside any vault: EXBRAIN_HOME resolves central-brain
+  const qHome = runCli(['query', 'central-app', '--json'], outsideDir, { EXBRAIN_HOME: homeVault });
+  assert.equal(qHome.code, 0);
+  assert.ok(JSON.parse(qHome.stdout).results.some((r) => r.file.includes('central-app')));
+
+  // Inside repo with .exbrain: local vault takes precedence over EXBRAIN_HOME
+  const qLocal = runCli(['query', 'local-app', '--json'], localRepo, { EXBRAIN_HOME: homeVault });
+  assert.equal(qLocal.code, 0);
+  assert.ok(JSON.parse(qLocal.stdout).results.some((r) => r.file.includes('local-app')));
+
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
