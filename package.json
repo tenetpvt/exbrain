@@ -1,0 +1,49 @@
+{
+  "name": "exbrain",
+  "version": "2.0.0",
+  "description": "Zero-dependency Karpathy LLM-Wiki + multi-repo developer memory engine with Git drift linting, invariant guardrails, and retired-hack quarantine.",
+  "type": "module",
+  "bin": {
+    "exbrain": "./bin/exbrain.mjs",
+    "ex-brain": "./bin/exbrain.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "templates",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node bin/exbrain.mjs lint",
+    "status": "node bin/exbrain.mjs status"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tenetpvt/exbrain.git"
+  },
+  "homepage": "https://github.com/tenetpvt/exbrain#readme",
+  "bugs": {
+    "url": "https://github.com/tenetpvt/exbrain/issues"
+  },
+  "author": "Tanmay Nath",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "llm-wiki",
+    "ai-agents",
+    "memory-bank",
+    "obsidian",
+    "claude-code",
+    "codex",
+    "cursor",
+    "developer-tools",
+    "adr",
+    "cli"
+  ],
+  "license": "MIT"
+}

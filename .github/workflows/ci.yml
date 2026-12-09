@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: [20, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Verify CLI entrypoint & version
+        run: node bin/exbrain.mjs --version
+
+      - name: Lint bundled demo vault
+        env:
+          EXBRAIN_TODAY: "2026-12-09"
+        run: node ../../bin/exbrain.mjs lint --strict
+        working-directory: examples/demo-vault

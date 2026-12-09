@@ -1,0 +1,6 @@
+{
+  "name": "ex-brain",
+  "version": "2.0.0",
+  "description": "Karpathy LLM-Wiki + multi-repo developer memory with Git drift linting, invariant guardrails, and retired-hack quarantine.",
+  "skills": "."
+}
